@@ -1,13 +1,13 @@
-const CACHE_NAME = 'like-music-cache-v2';
+const CACHE_NAME = 'like-music-cache-v3';
 
 const PRECACHE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192x192.png',
-  './icon-512x512.png',
-  './apple-touch-icon.png',
-  './assets/aistudio/image_f5db220a_8a5e5301.jpg',
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/icon-192x192.png',
+  '/icon-512x512.png',
+  '/apple-touch-icon.png',
+  '/assets/aistudio/image_f5db220a_8a5e5301.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.pathname.endsWith('/sw.js')) return;
+  if (url.pathname === '/sw.js') return;
 
   const isSameOrigin = url.origin === self.location.origin;
   const isGoogleFonts =
@@ -52,42 +52,41 @@ self.addEventListener('fetch', (event) => {
 
   if (!isSameOrigin && !isGoogleFonts) return;
 
-  // Always network-first for HTML/navigation so new deployments never serve stale bundle references
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
           if (response && response.ok) {
             const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
           }
           return response;
         })
-        .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
+        .catch(async () => {
+          const cached = (await caches.match('/index.html')) || (await caches.match('/'));
+          return cached || Response.error();
+        })
     );
     return;
   }
 
-  // Never serve cached HTML when a script or stylesheet fails/changes
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) {
         return cached;
       }
-      return fetch(request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const contentType = response.headers.get('content-type') || '';
-            const isScriptOrStyle =
-              request.destination === 'script' || request.destination === 'style';
-            if (!isScriptOrStyle || !contentType.includes('text/html')) {
-              const clone = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-            }
+      return fetch(request).then((response) => {
+        if (response && response.status === 200) {
+          const contentType = response.headers.get('content-type') || '';
+          const isScriptOrStyle =
+            request.destination === 'script' || request.destination === 'style';
+          if (!isScriptOrStyle || !contentType.includes('text/html')) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           }
-          return response;
-        })
-        .catch(() => caches.match(request));
+        }
+        return response;
+      });
     })
   );
 });
