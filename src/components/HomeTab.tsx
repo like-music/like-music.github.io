@@ -68,7 +68,7 @@ export function HomeTab({
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg overflow-hidden bg-[#141414] shrink-0">
             <img
-              src="/assets/aistudio/image_f5db220a_8a5e5301.jpg"
+              src={`${import.meta.env.BASE_URL}assets/aistudio/image_f5db220a_8a5e5301.jpg`}
               alt="LIKE Music"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"

@@ -1,13 +1,13 @@
-const CACHE_NAME = 'like-music-cache-v3';
+const CACHE_NAME = 'like-music-cache-v4';
 
 const PRECACHE_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon-192x192.png',
-  '/icon-512x512.png',
-  '/apple-touch-icon.png',
-  '/assets/aistudio/image_f5db220a_8a5e5301.jpg',
+  '/likemusic-app/',
+  '/likemusic-app/index.html',
+  '/likemusic-app/manifest.json',
+  '/likemusic-app/icon-192x192.png',
+  '/likemusic-app/icon-512x512.png',
+  '/likemusic-app/apple-touch-icon.png',
+  '/likemusic-app/assets/aistudio/image_f5db220a_8a5e5301.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.pathname === '/sw.js') return;
+  if (url.pathname.endsWith('/sw.js')) return;
 
   const isSameOrigin = url.origin === self.location.origin;
   const isGoogleFonts =
@@ -58,12 +58,14 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response && response.ok) {
             const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put('/likemusic-app/index.html', clone));
           }
           return response;
         })
         .catch(async () => {
-          const cached = (await caches.match('/index.html')) || (await caches.match('/'));
+          const cached =
+            (await caches.match('/likemusic-app/index.html')) ||
+            (await caches.match('/likemusic-app/'));
           return cached || Response.error();
         })
     );

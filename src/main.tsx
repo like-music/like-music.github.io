@@ -19,7 +19,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
       return (
         <div className="min-h-screen bg-white text-[#141414] flex flex-col items-center justify-center p-6 text-center">
           <img
-            src="/assets/aistudio/image_f5db220a_8a5e5301.jpg"
+            src={`${import.meta.env.BASE_URL}assets/aistudio/image_f5db220a_8a5e5301.jpg`}
             alt="LIKE Music"
             className="w-20 h-20 rounded-2xl mb-4 object-cover"
           />
@@ -40,7 +40,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
       // ignore service worker registration errors in restricted environments
     });
   });

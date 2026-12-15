@@ -1,28 +1,28 @@
 {
-  "id": "/",
+  "id": "/likemusic-app/",
   "name": "LIKE Music",
   "short_name": "LIKE Music",
   "description": "LIKE Music offline player",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/likemusic-app/",
+  "scope": "/likemusic-app/",
   "display": "standalone",
   "theme_color": "#141414",
   "background_color": "#FFFFFF",
   "icons": [
     {
-      "src": "/icon-192x192.png",
+      "src": "/likemusic-app/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512x512.png",
+      "src": "/likemusic-app/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-maskable-512x512.png",
+      "src": "/likemusic-app/icon-maskable-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
