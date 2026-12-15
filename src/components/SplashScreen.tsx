@@ -46,7 +46,7 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
           >
             <div className="w-28 h-28 rounded-[28px] overflow-hidden shadow-sm border border-black/5 bg-[#141414]">
               <img
-                src="/assets/aistudio/image_f5db220a_8a5e5301.jpg"
+                src="./assets/aistudio/image_f5db220a_8a5e5301.jpg"
                 alt="LIKE Music Logo"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"

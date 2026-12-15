@@ -1,20 +1,26 @@
-const CACHE_NAME = 'like-music-cache-v1';
+const CACHE_NAME = 'like-music-cache-v2';
 
 const PRECACHE_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon-192x192.png',
-  '/icon-512x512.png',
-  '/apple-touch-icon.png',
-  '/assets/aistudio/image_f5db220a_8a5e5301.jpg',
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192x192.png',
+  './icon-512x512.png',
+  './apple-touch-icon.png',
+  './assets/aistudio/image_f5db220a_8a5e5301.jpg',
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(PRECACHE_ASSETS);
-    })
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(
+        PRECACHE_ASSETS.map((url) =>
+          fetch(url, { cache: 'no-cache' })
+            .then((res) => (res.ok ? cache.put(url, res) : undefined))
+            .catch(() => undefined)
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -37,6 +43,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  if (url.pathname.endsWith('/sw.js')) return;
+
   const isSameOrigin = url.origin === self.location.origin;
   const isGoogleFonts =
     url.origin === 'https://fonts.googleapis.com' ||
@@ -44,31 +52,42 @@ self.addEventListener('fetch', (event) => {
 
   if (!isSameOrigin && !isGoogleFonts) return;
 
+  // Always network-first for HTML/navigation so new deployments never serve stale bundle references
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          if (response && response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+          }
           return response;
         })
-        .catch(() => caches.match('/index.html').then((cached) => cached || caches.match('/')))
+        .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
     );
     return;
   }
 
+  // Never serve cached HTML when a script or stylesheet fails/changes
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) {
         return cached;
       }
-      return fetch(request).then((response) => {
-        if (response && (response.status === 200 || response.type === 'opaque')) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-        }
-        return response;
-      });
+      return fetch(request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const contentType = response.headers.get('content-type') || '';
+            const isScriptOrStyle =
+              request.destination === 'script' || request.destination === 'style';
+            if (!isScriptOrStyle || !contentType.includes('text/html')) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            }
+          }
+          return response;
+        })
+        .catch(() => caches.match(request));
     })
   );
 });

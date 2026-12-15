@@ -99,12 +99,17 @@ export default function App() {
   const analyserRef = useRef<AnalyserNode | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
-  // Load initial state from IndexedDB
+  // Load initial state from IndexedDB with timeout fallback so UI always renders
   useEffect(() => {
     let active = true;
+    const fallbackTimer = setTimeout(() => {
+      if (active) setIsLoaded(true);
+    }, 1500);
+
     getInitialAppState()
       .then((state) => {
         if (!active) return;
+        clearTimeout(fallbackTimer);
         setTracks(state.tracks);
         setPlaylists(state.playlists);
         setLogs(state.logs);
@@ -114,11 +119,13 @@ export default function App() {
         setIsLoaded(true);
       })
       .catch(() => {
+        clearTimeout(fallbackTimer);
         if (active) setIsLoaded(true);
       });
 
     return () => {
       active = false;
+      clearTimeout(fallbackTimer);
     };
   }, []);
 
@@ -647,7 +654,11 @@ export default function App() {
   return (
     <div className="min-h-screen bg-white text-[#141414]">
       {/* Always-mounted media element for uninterrupted audio & video playback */}
-      <video ref={mediaRef} playsInline className="sr-only" />
+      <video
+        ref={mediaRef}
+        playsInline
+        className="fixed -left-[9999px] top-0 w-px h-px opacity-0 pointer-events-none"
+      />
 
       {showSplash && <SplashScreen onFinish={() => setShowSplash(false)} />}
 

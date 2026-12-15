@@ -11,29 +11,38 @@ const STORE_META = 'meta';
 
 function openDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    try {
+      if (typeof indexedDB === 'undefined') {
+        reject(new Error('IndexedDB unavailable'));
+        return;
+      }
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(STORE_FILES)) {
-        db.createObjectStore(STORE_FILES);
-      }
-      if (!db.objectStoreNames.contains(STORE_TRACKS)) {
-        db.createObjectStore(STORE_TRACKS, { keyPath: 'id' });
-      }
-      if (!db.objectStoreNames.contains(STORE_PLAYLISTS)) {
-        db.createObjectStore(STORE_PLAYLISTS, { keyPath: 'id' });
-      }
-      if (!db.objectStoreNames.contains(STORE_LOGS)) {
-        db.createObjectStore(STORE_LOGS, { keyPath: 'id' });
-      }
-      if (!db.objectStoreNames.contains(STORE_META)) {
-        db.createObjectStore(STORE_META);
-      }
-    };
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(STORE_FILES)) {
+          db.createObjectStore(STORE_FILES);
+        }
+        if (!db.objectStoreNames.contains(STORE_TRACKS)) {
+          db.createObjectStore(STORE_TRACKS, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(STORE_PLAYLISTS)) {
+          db.createObjectStore(STORE_PLAYLISTS, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(STORE_LOGS)) {
+          db.createObjectStore(STORE_LOGS, { keyPath: 'id' });
+        }
+        if (!db.objectStoreNames.contains(STORE_META)) {
+          db.createObjectStore(STORE_META);
+        }
+      };
 
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error ?? new Error('IndexedDB open error'));
+      request.onblocked = () => reject(new Error('IndexedDB blocked'));
+    } catch (err) {
+      reject(err);
+    }
   });
 }
 
