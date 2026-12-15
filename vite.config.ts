@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: '/likemusic-app/',
+    base: '/',
     plugins: [
       react(),
       tailwindcss(),

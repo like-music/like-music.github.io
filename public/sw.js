@@ -1,14 +1,14 @@
-const CACHE_NAME = 'like-music-cache-v4';
+const CACHE_NAME = 'like-music-cache-v5';
 
 const PRECACHE_ASSETS = [
-  '/likemusic-app/',
-  '/likemusic-app/index.html',
-  '/likemusic-app/manifest.json',
-  '/likemusic-app/icon-192x192.png',
-  '/likemusic-app/icon-512.png',
-  '/likemusic-app/icon-512x512.png',
-  '/likemusic-app/apple-touch-icon.png',
-  '/likemusic-app/assets/aistudio/image_f5db220a_8a5e5301.jpg',
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/icon-192x192.png',
+  '/icon-512.png',
+  '/icon-512x512.png',
+  '/apple-touch-icon.png',
+  '/assets/aistudio/image_f5db220a_8a5e5301.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -59,14 +59,14 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response && response.ok) {
             const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/likemusic-app/index.html', clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
           }
           return response;
         })
         .catch(async () => {
           const cached =
-            (await caches.match('/likemusic-app/index.html')) ||
-            (await caches.match('/likemusic-app/'));
+            (await caches.match('/index.html')) ||
+            (await caches.match('/'));
           return cached || Response.error();
         })
     );
