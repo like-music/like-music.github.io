@@ -2,7 +2,7 @@
   "id": "./",
   "name": "LIKE Music",
   "short_name": "LIKE Music",
-  "description": "LIKE Music offline player",
+  "description": "LIKE Music offline music and video player",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
