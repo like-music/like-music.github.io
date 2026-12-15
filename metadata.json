@@ -1,0 +1,8 @@
+{
+  "name": "LIKE Music",
+  "description": "Minimalist black-and-white offline music and video player with real-time listening analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
