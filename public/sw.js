@@ -5,6 +5,7 @@ const PRECACHE_ASSETS = [
   '/likemusic-app/index.html',
   '/likemusic-app/manifest.json',
   '/likemusic-app/icon-192x192.png',
+  '/likemusic-app/icon-512.png',
   '/likemusic-app/icon-512x512.png',
   '/likemusic-app/apple-touch-icon.png',
   '/likemusic-app/assets/aistudio/image_f5db220a_8a5e5301.jpg',
